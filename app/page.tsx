@@ -110,7 +110,8 @@ export default function Home() {
         }));
 
       setCategories(loadedCategories);
-      setProducts(formattedProducts);
+      const inStock = (p: ProductWithVariants) => p.variants.some((v) => v.stock_quantity > 0);
+      setProducts([...formattedProducts].sort((a, b) => Number(inStock(b)) - Number(inStock(a))));
       setSelectedVariants({});
       setSelectedColors({});
     } catch (err) {
@@ -262,6 +263,9 @@ export default function Home() {
         id="home"
         className="relative flex min-h-[560px] items-center overflow-hidden border-b border-white/10"
       >
+        {products[0]?.image_url && (
+          <img src={products[0].image_url} alt="" className="absolute inset-0 h-full w-full object-cover opacity-50" />
+        )}
         <div className="absolute inset-0 bg-gradient-to-r from-black via-black/80 to-transparent" />
 
         <div className="relative mx-auto w-full max-w-7xl px-6 py-28">
@@ -408,7 +412,7 @@ export default function Home() {
                           className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full bg-black/70 px-4 py-3 text-2xl text-white hover:bg-black"
                           aria-label="اللون التالي">›</button>
                         <div className="absolute bottom-3 left-1/2 -translate-x-1/2 rounded-full bg-black/75 px-4 py-2 text-xs text-white">
-                          {selectedColor}
+                          {selectedColor.replace("لون ", "كود ")}
                         </div>
                       </>
                     )}
@@ -458,7 +462,7 @@ export default function Home() {
                                   : "border-white/20 text-gray-400 hover:border-white"
                               } disabled:cursor-not-allowed disabled:opacity-30`}
                             >
-                              {color}
+                              {color.replace("لون ", "كود ")}
                             </button>
                           );
                         })}
@@ -536,9 +540,15 @@ export default function Home() {
         </div>
       </section>
 
+      <section dir="rtl" className="mx-auto grid max-w-5xl gap-4 px-6 py-16 text-center md:grid-cols-3">
+        {["١. اختار اللون والمقاس وضيفه للسلة", "٢. اكتب بياناتك واختار طريقة الدفع", "٣. هنكلمك نأكد الطلب ونشحنه"].map((step) => (
+          <div key={step} className="border border-white/10 p-6 text-gray-300">{step}</div>
+        ))}
+      </section>
+
       <footer className="border-t border-white/10 px-6 py-8 text-center">
         <p className="text-xs tracking-widest text-gray-500">
-          © 2026 GHALLAB STORE. ALL RIGHTS RESERVED.
+          © {new Date().getFullYear()} GHALLAB STORE. ALL RIGHTS RESERVED.
         </p>
       </footer>
     </main>

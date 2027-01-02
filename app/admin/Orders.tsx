@@ -12,6 +12,35 @@ type Order = {
 
 const STATUS = { pending: "مستني المراجعة", approved: "معتمد ✅", rejected: "مرفوض ❌" };
 
+function Proof({ path }: { path: string }) {
+  const [url, setUrl] = useState("");
+  const [failed, setFailed] = useState(false);
+  const [zoom, setZoom] = useState(false);
+  useEffect(() => {
+    supabase.storage.from("payment-proofs").createSignedUrl(path, 3600)
+      .then(({ data }) => (data ? setUrl(data.signedUrl) : setFailed(true)));
+  }, [path]);
+  if (failed) return <p className="text-red-600">مفيش صورة إثبات للطلب ده</p>;
+  if (!url) return <p>جاري تحميل إثبات التحويل...</p>;
+  return (
+    <>
+      <button type="button" onClick={() => setZoom(true)} className="my-2 block text-right">
+        <p className="font-bold">🧾 إثبات التحويل (دوس للتكبير)</p>
+        <img src={url} alt="إثبات التحويل" className="max-h-40 rounded-lg border" />
+      </button>
+      {zoom && (
+        <div role="dialog" aria-modal="true" onClick={() => setZoom(false)}
+          className="fixed inset-0 z-[100] flex flex-col items-center justify-center gap-4 bg-black/90 p-4">
+          <img src={url} alt="إثبات التحويل" className="max-h-[80vh] max-w-full rounded-lg" />
+          <button type="button" className="rounded-full bg-white px-8 py-3 font-bold text-black">
+            إغلاق ✕
+          </button>
+        </div>
+      )}
+    </>
+  );
+}
+
 export default function Orders() {
   const [orders, setOrders] = useState<Order[]>([]);
   const [message, setMessage] = useState("");
@@ -51,7 +80,8 @@ export default function Orders() {
         <article key={o.id} className="mb-3 rounded-xl border p-4 text-sm">
           <p className="font-bold">{o.customer_name} - {o.phone} - {STATUS[o.status]}</p>
           <p>{o.address}</p>
-          <p>{o.payment_method}{o.payment_ref ? " - من: " + o.payment_ref : ""}</p>
+          <p>{o.payment_method}</p>
+          {o.payment_ref && <Proof path={o.payment_ref} />}
           {o.order_items.map((i) => (
             <p key={i.id}>{i.product_variants?.image_url && <img src={i.product_variants.image_url} alt="" width={80} className="rounded-lg" />}• {i.product_name} - {i.color} - {i.size} × {i.quantity}</p>
           ))}
